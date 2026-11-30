@@ -42,11 +42,14 @@ export const llaveCargo = (s: string) =>
     .filter((w) => w && !["de", "del", "la", "el", "los", "las", "en", "y"].includes(w))
     .join(" ");
 
-export function estadoLicencia(e: Pick<Empresa, "vence" | "suspendida">, dia: string): EstadoLicencia {
+/** días antes del vencimiento en que una licencia pasa a "Por vencer" */
+export const AVISO = { Mensual: 7, Anual: 30 } as const;
+
+export function estadoLicencia(e: Pick<Empresa, "vence" | "suspendida" | "plan">, dia: string): EstadoLicencia {
   if (e.suspendida) return "Suspendida";
   const d = diasEntre(dia, e.vence);
   if (d < 0) return "Vencida";
-  return d <= 30 ? "Por vencer" : "Activa";
+  return d <= AVISO[e.plan] ? "Por vencer" : "Activa";
 }
 
 /** Puntaje de una respuesta: promedio ponderado por el peso de cada pregunta. */

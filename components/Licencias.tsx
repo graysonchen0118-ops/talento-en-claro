@@ -172,7 +172,7 @@ export default function Licencias() {
       <div className="cifras grid">
         {ESTADOS.slice(0, 3).map((s) => (
           <button key={s} type="button" className={`cifra cifra-btn ${estado === s ? "activa" : ""}`} onClick={() => setEstado(estado === s ? "" : s)}>
-            <small>{s === "Activa" ? "Activas" : s === "Por vencer" ? "Vencen en 30 días" : "Vencidas"}</small>
+            <small>{s === "Activa" ? "Activas" : s === "Por vencer" ? "Por vencer" : "Vencidas"}</small>
             <b>{cuenta[s]}</b>
             <span>{estado === s ? "Quitar filtro" : "Ver solo estas"}</span>
           </button>
@@ -193,9 +193,23 @@ export default function Licencias() {
                 <b>{actual.nombre}</b>
                 <span className={claseEstado(estActual)}>{estActual}</span>
               </div>
-              <button type="button" className="btn btn-sec btn-p" onClick={() => setAbierta(true)}>
-                Ver licencia
-              </button>
+              <div>
+                {vigente ? null : (
+                  <button
+                    type="button"
+                    className="btn btn-pri btn-p"
+                    onClick={() => {
+                      setErrores({});
+                      setPago({ plan: actual.plan, ref: "" });
+                    }}
+                  >
+                    <BadgeCheck size={16} /> Confirmar pago
+                  </button>
+                )}
+                <button type="button" className="btn btn-sec btn-p" onClick={() => setAbierta(true)}>
+                  Ver licencia
+                </button>
+              </div>
             </div>
           ) : null}
         </section>
@@ -212,7 +226,7 @@ export default function Licencias() {
               </div>
             ))}
           </div>
-          <p className="ayuda">Al confirmar un pago, la fecha se mueve un mes o un año. Si la licencia sigue vigente, los días que faltaban no se pierden.</p>
+          <p className="ayuda">Se avisa 7 días antes en el plan mensual y 30 en el anual. Al renovar antes de tiempo, los días que faltaban no se pierden.</p>
           <ul className="proximas">
             {proximas.map((x) => (
               <li key={x.id}>
